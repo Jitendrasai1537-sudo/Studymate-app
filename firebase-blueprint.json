@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile, preferences, goals, gamification stats, and plan tier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching path owner." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "email": { "type": "string", "description": "Optional student email from Google account." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes (15-720)." },
+        "pomodoroMinutes": { "type": "integer", "description": "Default focus session length in minutes (5-120)." },
+        "shortBreakMinutes": { "type": "integer", "description": "Default short break in minutes (1-60)." },
+        "longBreakMinutes": { "type": "integer", "description": "Default long break in minutes (5-90)." },
+        "streakCount": { "type": "integer", "description": "Consecutive study days streak." },
+        "focusPoints": { "type": "integer", "description": "Cumulative XP / focus points." },
+        "lastStudyDate": { "type": "string", "description": "Last ISO date (YYYY-MM-DD) with completed study session." },
+        "selectedPlan": { "type": "string", "enum": ["FREE", "PRO", "PLUS"] },
+        "preferredModel": { "type": "string", "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.8-flash"] },
+        "preferredLanguage": { "type": "string", "enum": ["English", "Telugu", "Bilingual"] },
+        "soundEnabled": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "darkThemeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "dailyGoalMinutes", "pomodoroMinutes", "shortBreakMinutes", "longBreakMinutes", "streakCount", "focusPoints", "selectedPlan", "preferredModel", "preferredLanguage", "soundEnabled", "notificationsEnabled", "darkThemeMode", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Recorded Pomodoro focus, break, or stopwatch study session.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "mode": { "type": "string", "enum": ["POMODORO", "SHORT_BREAK", "LONG_BREAK", "STOPWATCH"] },
+        "durationSeconds": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "lapCount": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "pointsEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "mode", "durationSeconds", "completed", "lapCount", "dateKey", "pointsEarned", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Student subject with weekly target and optional exam date.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "weeklyTargetHours": { "type": "integer" },
+        "examDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "colorHex", "weeklyTargetHours", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Planner task with subject, chapter, priority, schedule date, and completion flag.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "scheduledDate": { "type": "string" },
+        "plannedMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "dueDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "priority", "scheduledDate", "plannedMinutes", "completed", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Digital notebook entry created manually or saved from AI Tutor or Document AI.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "subject": { "type": "string" },
+        "source": { "type": "string", "enum": ["MANUAL", "AI_TUTOR", "DOCUMENT_AI"] },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "subject", "source", "pinned", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Active-recall revision flashcard.",
+      "type": "object",
+      "properties": {
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "subject": { "type": "string" },
+        "mastered": { "type": "boolean" },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["front", "back", "subject", "mastered", "reviewCount", "createdAt", "updatedAt"]
+    },
+    "StudyReminder": {
+      "title": "StudyReminder",
+      "description": "Configurable study, break, exam, assignment, or custom reminder.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["STUDY", "BREAK", "EXAM", "ASSIGNMENT", "CUSTOM"] },
+        "timeLabel": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "repeatDaily": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "timeLabel", "repeatDaily", "enabled", "createdAt", "updatedAt"]
+    },
+    "AiChatThread": {
+      "title": "AiChatThread",
+      "description": "AI Study Assistant conversation metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "modelName": { "type": "string" },
+        "language": { "type": "string", "enum": ["English", "Telugu", "Bilingual"] },
+        "lastMessagePreview": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "modelName", "language", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "AiChatMessage": {
+      "title": "AiChatMessage",
+      "description": "Individual message inside an AI Study Assistant chat thread.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "modeTag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "text", "createdAt"]
+    },
+    "StudyDocument": {
+      "title": "StudyDocument",
+      "description": "Uploaded PDF/text document metadata, extracted text snippet, and AI summary.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "extractedText": { "type": "string" },
+        "summary": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileName", "mimeType", "extractedText", "summary", "sizeBytes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and settings owned exclusively by userId."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Completed Pomodoro and Stopwatch sessions."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Student subjects and weekly study targets."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Planner tasks and daily study schedule."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Personal study notes and saved AI outputs."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "Revision flashcards."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/StudyReminder" },
+      "description": "Study, break, exam, and assignment reminders."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/AiChatThread" },
+      "description": "AI tutor conversation threads."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiChatMessage" },
+      "description": "Messages belonging to an AI tutor thread."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/StudyDocument" },
+      "description": "Uploaded PDF/text documents and extracted AI summaries."
+    }
+  }
+}
